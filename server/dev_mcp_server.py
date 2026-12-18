@@ -3864,7 +3864,7 @@ def make_handler(app: DevMCPApp) -> type[BaseHTTPRequestHandler]:
                         HTTPStatus.OK,
                         b"" if getattr(self, "_head_only", False) else PANEL_CSS.encode("utf-8"),
                         "text/css; charset=utf-8",
-                        {"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+                        {"Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff"},
                     )
                     return
                 if path == "/panel.js":
@@ -3872,7 +3872,7 @@ def make_handler(app: DevMCPApp) -> type[BaseHTTPRequestHandler]:
                         HTTPStatus.OK,
                         b"" if getattr(self, "_head_only", False) else PANEL_JS.encode("utf-8"),
                         "text/javascript; charset=utf-8",
-                        {"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+                        {"Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff"},
                     )
                     return
                 if path == "/bridge.js":
@@ -3881,7 +3881,7 @@ def make_handler(app: DevMCPApp) -> type[BaseHTTPRequestHandler]:
                         HTTPStatus.OK,
                         b"" if getattr(self, "_head_only", False) else bridge_js.encode("utf-8"),
                         "text/javascript; charset=utf-8",
-                        {"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+                        {"Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff"},
                     )
                     return
                 if path == "/icon.svg":
@@ -3889,7 +3889,7 @@ def make_handler(app: DevMCPApp) -> type[BaseHTTPRequestHandler]:
                         HTTPStatus.OK,
                         b"" if getattr(self, "_head_only", False) else PANEL_ICON_SVG.encode("utf-8"),
                         "image/svg+xml",
-                        {"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+                        {"Cache-Control": "no-store, no-cache, must-revalidate", "X-Content-Type-Options": "nosniff"},
                     )
                     return
                 if path.startswith("/api/panel/"):

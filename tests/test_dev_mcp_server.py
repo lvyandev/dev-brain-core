@@ -509,6 +509,8 @@ class TestDevBrainServer(unittest.TestCase):
             self.assertIn('data-theme="dark"', html_doc)
             self.assertIn("--db-accent:#5b5bd6", html_doc)
             self.assertIn("mobile-cards", html_doc)
+            self.assertIn("panel.css?v=", html_doc)
+            self.assertIn("panel.js?v=", html_doc)
             m = re.search(r'<meta name="dev-brain-token" content="([^"]+)">', html_doc)
             self.assertIsNotNone(m)
             panel_token = m.group(1)
@@ -517,6 +519,7 @@ class TestDevBrainServer(unittest.TestCase):
             with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{asset}", timeout=5) as r:
                 self.assertEqual(r.status, 200)
                 if asset == "/panel.css":
+                    self.assertIn("no-store", r.headers.get("Cache-Control", ""))
                     css_text = r.read().decode("utf-8")
                     self.assertIn(".mobile-cards", css_text)
                     self.assertIn("@media (max-width: 640px)", css_text)

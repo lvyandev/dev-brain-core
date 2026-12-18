@@ -11,6 +11,7 @@ Features:
 from __future__ import annotations
 
 import base64
+import hashlib
 import html
 import json
 import re
@@ -2655,7 +2656,7 @@ PANEL_TEMPLATE = """<!doctype html>
   <meta name="dev-brain-cfg" content="__CFG_JSON__">
   <title>__BRAND_TITLE__ · Dev Brain</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="panel.css?v=__CSS_V__">
   __INLINE_TOKENS_STYLE__
 </head>
 <body>
@@ -3070,11 +3071,15 @@ PANEL_TEMPLATE = """<!doctype html>
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="bridge.js"></script>
-  <script src="panel.js"></script>
+  <script src="bridge.js?v=__BRIDGE_V__"></script>
+  <script src="panel.js?v=__JS_V__"></script>
 </body>
 </html>
 """
+
+_PANEL_CSS_V = hashlib.sha256(PANEL_CSS.encode("utf-8")).hexdigest()[:10]
+_PANEL_JS_V = hashlib.sha256(PANEL_JS.encode("utf-8")).hexdigest()[:10]
+_BRIDGE_JS_V = hashlib.sha256(BRIDGE_SHIM_TEMPLATE.encode("utf-8")).hexdigest()[:10]
 
 _SAFE_TOKEN_KEY = re.compile(r"^[a-zA-Z0-9-]{1,40}$")
 _SAFE_TOKEN_VAL = re.compile(r"^[^;{}<>\"'\\]{1,160}$")
@@ -3149,6 +3154,9 @@ def render_panel_html(
         .replace("__FOOTER_NOTE__", html.escape(clean_footer))
         .replace("__INLINE_TOKENS_STYLE__", inline_style)
         .replace("__LOGOUT_BTN__", logout_html)
+        .replace("__CSS_V__", _PANEL_CSS_V)
+        .replace("__JS_V__", _PANEL_JS_V)
+        .replace("__BRIDGE_V__", _BRIDGE_JS_V)
     )
     return doc.encode("utf-8")
 
@@ -3160,7 +3168,7 @@ LOGIN_TEMPLATE = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>开发大脑 · Dev Brain 登录</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/panel.css">
+  <link rel="stylesheet" href="/panel.css?v=__CSS_V__">
   <style>
     body { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
     .login-card {
@@ -3197,7 +3205,7 @@ LOGIN_TEMPLATE = """<!doctype html>
       <button type="submit" class="primary">登录控制台</button>
     </form>
   </section>
-  <script src="/bridge.js"></script>
+  <script src="/bridge.js?v=__BRIDGE_V__"></script>
 </body>
 </html>
 """
@@ -3205,7 +3213,12 @@ LOGIN_TEMPLATE = """<!doctype html>
 
 def render_panel_login_html(error: str = "") -> bytes:
     err_block = f'<div class="login-err">{html.escape(error)}</div>' if error.strip() else ""
-    return LOGIN_TEMPLATE.replace("__ERROR_BLOCK__", err_block).encode("utf-8")
+    return (
+        LOGIN_TEMPLATE.replace("__ERROR_BLOCK__", err_block)
+        .replace("__CSS_V__", _PANEL_CSS_V)
+        .replace("__BRIDGE_V__", _BRIDGE_JS_V)
+        .encode("utf-8")
+    )
 
 
 # Backwards-compatible constant for simple imports
