@@ -1,0 +1,19 @@
+services:
+  dev-brain:
+    build: .
+    container_name: dev-brain
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3440:3440"
+    environment:
+      DEV_BRAIN_HOST: "0.0.0.0"
+      DEV_BRAIN_PORT: "3440"
+      DEV_BRAIN_DATA_DIR: "/data"
+      DEV_BRAIN_KB_DIR: "/kb"
+      DEV_BRAIN_AUTH_MODE: "static"
+      DEV_BRAIN_PANEL_MODE: "${DEV_BRAIN_PANEL_MODE:-token}"
+      DEV_BRAIN_API_KEYS: "${DEV_BRAIN_API_KEYS:-change-me-please}"
+      DEV_BRAIN_WORK_ROOTS: "${DEV_BRAIN_WORK_ROOTS:-workspace,ideaprojects,work-company}"
+    volumes:
+      - ./data:/data
+      - ./kb:/kb

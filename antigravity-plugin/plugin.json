@@ -1,0 +1,11 @@
+{
+  "name": "dev-brain",
+  "displayName": "Dev Brain",
+  "version": "1.0.0",
+  "description": "Cross-device dual-domain (personal | work) project-isolated memory, unified knowledge base & skills MCP, public doc MCPs, and SessionStart brief hook.",
+  "suggestedPrompts": [
+    "先检索 dev-brain 项目记忆与知识库技能，再开始当前开发任务",
+    "用 memory_consolidate_candidates 整理近期高价值项目记忆并晋升到知识库",
+    "核对当前工作目录的域隔离状态与未结跨端待办"
+  ]
+}

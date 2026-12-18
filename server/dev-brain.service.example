@@ -1,0 +1,22 @@
+[Unit]
+Description=Dev Brain Cross-Device Memory & Knowledge Hub (MCP + Web Console)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=devbrain
+Group=devbrain
+WorkingDirectory=/opt/dev-brain
+EnvironmentFile=/etc/dev-brain.env
+ExecStart=/usr/bin/python3 /opt/dev-brain/server/dev_mcp_server.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=256M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dev-brain
+
+[Install]
+WantedBy=multi-user.target

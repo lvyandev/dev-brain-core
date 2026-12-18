@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "dev-brain": {
+      "command": "python3",
+      "args": [
+        "__PLUGIN_DIR__/scripts/mcp_stdio_bridge.py"
+      ]
+    },
+    "docs-context7": {
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "docs-deepwiki": {
+      "url": "https://mcp.deepwiki.com/mcp"
+    },
+    "docs-microsoft-learn": {
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "docs-cloudflare": {
+      "url": "https://docs.mcp.cloudflare.com/mcp"
+    }
+  }
+}

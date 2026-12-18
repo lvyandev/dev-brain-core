@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.env.*
+!.env.example
+data/
+kb/
+backups/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+.pytest_cache/
+.ruff_cache/
