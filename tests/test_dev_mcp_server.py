@@ -508,6 +508,7 @@ class TestDevBrainServer(unittest.TestCase):
             self.assertIn("开发大脑", html_doc)
             self.assertIn('data-theme="dark"', html_doc)
             self.assertIn("--db-accent:#5b5bd6", html_doc)
+            self.assertIn("mobile-cards", html_doc)
             m = re.search(r'<meta name="dev-brain-token" content="([^"]+)">', html_doc)
             self.assertIsNotNone(m)
             panel_token = m.group(1)
@@ -515,6 +516,10 @@ class TestDevBrainServer(unittest.TestCase):
         for asset in ("/panel.css", "/panel.js", "/bridge.js", "/icon.svg"):
             with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{asset}", timeout=5) as r:
                 self.assertEqual(r.status, 200)
+                if asset == "/panel.css":
+                    css_text = r.read().decode("utf-8")
+                    self.assertIn(".mobile-cards", css_text)
+                    self.assertIn("@media (max-width: 640px)", css_text)
 
         req_opt = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/api/panel/overview",

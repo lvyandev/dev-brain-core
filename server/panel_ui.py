@@ -209,11 +209,15 @@ html {
   color: var(--db-fg);
   font: 13px/1.48 var(--db-font, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   padding: 20px 24px 36px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -285,6 +289,8 @@ input, select, textarea {
   border: 1px solid var(--db-line);
   border-radius: 6px;
   background: var(--db-card);
+  max-width: 100%;
+  min-width: 0;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -301,12 +307,16 @@ code, pre, .mono {
   border-radius: 4px;
   background: color-mix(in srgb, var(--db-fg) 7%, transparent);
   font-size: 11.5px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .view {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
   max-width: 1240px;
   margin: 0 auto;
 }
@@ -338,6 +348,7 @@ code, pre, .mono {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .segs {
@@ -346,6 +357,14 @@ code, pre, .mono {
   padding: 2px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--db-fg) 7%, transparent);
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.segs::-webkit-scrollbar, .pills::-webkit-scrollbar {
+  display: none;
 }
 
 .segs button {
@@ -361,6 +380,7 @@ code, pre, .mono {
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .segs button:hover {
@@ -457,6 +477,9 @@ code, pre, .mono {
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: color-mix(in srgb, var(--db-fg) 7%, transparent);
   color: var(--db-fg-2);
 }
@@ -573,6 +596,7 @@ code, pre, .mono {
   flex-wrap: wrap;
   padding: 10px 14px;
   border-bottom: 1px solid var(--db-line);
+  min-width: 0;
 }
 
 .panel-title-wrap {
@@ -580,6 +604,7 @@ code, pre, .mono {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .panel-sub {
@@ -592,6 +617,11 @@ code, pre, .mono {
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tools > * {
+  min-width: 0;
 }
 
 .search {
@@ -641,6 +671,10 @@ code, pre, .mono {
   padding: 2px;
   border: 1px solid var(--db-line);
   border-radius: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 .pills button {
@@ -651,6 +685,8 @@ code, pre, .mono {
   background: transparent;
   color: var(--db-muted);
   font-size: 11.5px;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .pills button[aria-selected="true"] {
@@ -766,6 +802,10 @@ th {
   align-items: flex-start;
 }
 
+.mem-item > div {
+  min-width: 0;
+}
+
 .mem-item:last-child {
   border-bottom: 0;
 }
@@ -842,6 +882,7 @@ th {
   display: flex;
   flex-direction: column;
   max-height: 680px;
+  min-width: 0;
 }
 
 .kb-side-head {
@@ -1060,16 +1101,177 @@ th {
 [hidden] { display: none !important; }
 
 @media (max-width: 980px) {
+  .head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .head-tools { width: 100%; justify-content: space-between; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kb-split { grid-template-columns: 1fr; }
-  .kb-side { border-right: 0; border-bottom: 1px solid var(--db-line); max-height: 260px; }
-  .reg-grid { grid-template-columns: 1fr; }
+  .summary-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kb-split { grid-template-columns: minmax(0, 1fr); }
+  .kb-side { border-right: 0; border-bottom: 1px solid var(--db-line); max-height: 260px; width: 100%; }
+  .reg-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 640px) {
-  body { padding: 14px 14px 24px; }
-  .stats { grid-template-columns: 1fr; }
-  .mem-item { grid-template-columns: 1fr; }
+  body { padding: 12px 12px 24px; }
+  .head { gap: 8px; }
+  .head-title-row h1 { font-size: 18px; }
+  .head-text p { font-size: 11px; line-height: 1.4; }
+  .head-tools { gap: 6px; }
+  .segs {
+    width: 100%;
+    flex: 1 0 100%;
+    padding: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    overflow-x: visible;
+  }
+  .segs button { flex: 1 1 auto; justify-content: center; height: 30px; padding: 0 9px; font-size: 12px; }
+  .subtle-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+  .icon-btn { width: 30px; height: 30px; margin-left: auto; }
+
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-card { padding: 10px 11px; }
+  .summary-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .summary-value { font-size: 17px; }
+  .summary-sub { font-size: 10.5px; line-height: 1.38; }
+
+  .panel-head { flex-direction: column; align-items: stretch; padding: 10px 12px; gap: 8px; }
+  .panel-title-wrap { gap: 4px; }
+  .panel-sub { font-size: 11px; line-height: 1.42; }
+  .tools { width: 100%; gap: 6px; }
+  .pills { width: 100%; }
+  .pills button { flex: 1 0 auto; height: 28px; font-size: 11.5px; padding: 0 8px; }
+  .tools select { flex: 1 1 calc(50% - 6px); min-width: 0; max-width: 100%; height: 32px; font-size: 12px; }
+  .tools .search { flex: 1 1 100%; width: 100%; height: 32px; }
+  .search input { width: 100%; flex: 1; }
+  .tools button { min-height: 30px; }
+
+  .composer, .inline-editor { padding: 10px 12px; }
+  .composer input[type="text"],
+  .inline-editor input[type="text"],
+  .composer select,
+  .inline-editor select,
+  .sandbox-input-row input {
+    min-width: 0 !important;
+    width: 100% !important;
+    flex: 1 1 100%;
+    height: 32px;
+  }
+  .composer input[type="number"],
+  .inline-editor input[type="number"] {
+    width: 72px !important;
+    flex: 0 0 auto;
+    height: 30px;
+  }
+  #btn-test-cwd, #btn-save-registry, #btn-toggle-candidates { width: 100%; height: 32px; }
+
+  .table-wrap:has(table.mobile-cards) { overflow-x: visible; }
+  table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
+  table.mobile-cards thead { display: none; }
+  table.mobile-cards tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--db-line);
+  }
+  table.mobile-cards tr:last-child { border-bottom: 0; }
+  table.mobile-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    width: auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  table.mobile-cards td[data-label]::before {
+    content: attr(data-label);
+    color: var(--db-faint);
+    font-size: 11px;
+    font-weight: 500;
+    flex: none;
+    margin-right: auto;
+  }
+  table.mobile-cards td[colspan] { display: block; width: 100%; }
+  table.mobile-cards td[colspan]::before { content: none; }
+
+  table.mobile-cards-proj td.col-proj { justify-content: flex-start; font-size: 13.5px; }
+  table.mobile-cards-proj td.col-share .share-wrap { flex: 1 1 140px; min-width: 0; }
+  table.mobile-cards-proj td.col-act { padding-top: 4px; }
+  table.mobile-cards-proj td.col-act button { width: 100%; height: 32px; }
+
+  table.mobile-cards-logs td.col-log-detail {
+    align-items: flex-start;
+    text-align: right;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word;
+  }
+
+  table.mobile-cards-notes td.col-note-body { display: block; padding: 2px 0; }
+  table.mobile-cards-notes td.col-note-proj { justify-content: flex-end; }
+  table.mobile-cards-notes td.col-note-act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+    padding-top: 4px;
+  }
+  table.mobile-cards-notes td.col-note-act button { margin-left: 0 !important; flex: 1 1 auto; min-height: 30px; }
+
+  table.mobile-cards-revs td.col-rev-path button { text-align: right; overflow-wrap: anywhere; word-break: break-all; }
+  table.mobile-cards-revs td.col-rev-act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 4px;
+  }
+  table.mobile-cards-revs td.col-rev-act button { margin-left: 0 !important; flex: 1 1 auto; min-height: 30px; }
+
+  table.mobile-cards-cands td.col-cand-body { display: block; padding: 2px 0; }
+  table.mobile-cards-cands td.col-cand-act button { width: 100%; min-height: 30px; }
+
+  .mem-item { grid-template-columns: 1fr; padding: 11px 12px; gap: 8px; }
+  .mem-actions { width: 100%; gap: 6px; }
+  .mem-actions button { height: 30px; padding: 0 10px; }
+  .mem-actions select { height: 30px; flex: 1 1 130px; min-width: 0; max-width: 100%; }
+  .pager-bar { flex-wrap: wrap; padding: 10px 12px; }
+
+  .kb-side { max-height: 230px; }
+  .kb-doc-head { padding: 10px 12px; }
+  #kb-doc-title { overflow-wrap: anywhere; word-break: break-word; }
+  .kb-doc-pre { padding: 12px; max-height: 60vh; font-size: 11.5px; }
+  .kb-editor-box { padding: 10px 12px; }
+  .kb-editor-box textarea { min-height: 260px; }
+
+  .preset-row { padding: 8px 12px 0; }
+  .preset-btn {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    height: auto;
+    min-height: 26px;
+    padding: 3px 9px;
+  }
+  .sandbox-box { padding: 10px 12px 12px; }
+  .reg-grid { padding: 10px 12px; gap: 10px; }
+  .reg-grid textarea { height: 220px; }
+  #unreg-cwds-box .tools { gap: 6px; }
+
+  .toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
+  .foot { gap: 4px; font-size: 10.5px; }
+}
+
+@media (max-width: 340px) {
+  .summary-value { font-size: 15.5px; }
+  .summary-card { padding: 9px 9px; }
 }
 """
 
@@ -1388,12 +1590,12 @@ PANEL_JS = r"""(() => {
     $("proj-tbody").innerHTML = projs.map((p) => {
       const pct = Math.max(2, Math.round(((Number(p.active_count) || 0) / maxActive) * 100));
       return `<tr>
-        <td><code class="mono" style="font-weight:600">${esc(p.project_id)}</code></td>
-        <td>${domainBadge(p.project_id, p.domain)}</td>
-        <td class="num"><strong>${fmtCount(p.active_count)}</strong></td>
-        <td><div class="share-wrap"><div class="share-bar"><i style="width:${pct}%"></i></div><span class="faint" style="font-size:11px;min-width:34px;text-align:right">${fmtCount(p.archived_count)} 归档</span></div></td>
-        <td class="muted">${fmtRelTime(p.last_updated_at)}</td>
-        <td class="num"><button type="button" data-jump-proj="${esc(p.project_id)}" data-jump-dom="${esc(p.domain || projectDomainOf(p.project_id))}">管理记忆 →</button></td>
+        <td class="col-proj"><code class="mono" style="font-weight:600">${esc(p.project_id)}</code></td>
+        <td data-label="隔离级别">${domainBadge(p.project_id, p.domain)}</td>
+        <td class="num" data-label="活跃记忆"><strong>${fmtCount(p.active_count)}</strong></td>
+        <td class="col-share" data-label="容量占比"><div class="share-wrap"><div class="share-bar"><i style="width:${pct}%"></i></div><span class="faint" style="font-size:11px;min-width:34px;text-align:right">${fmtCount(p.archived_count)} 归档</span></div></td>
+        <td class="muted" data-label="最近写入">${fmtRelTime(p.last_updated_at)}</td>
+        <td class="num col-act"><button type="button" data-jump-proj="${esc(p.project_id)}" data-jump-dom="${esc(p.domain || projectDomainOf(p.project_id))}">管理记忆 →</button></td>
       </tr>`;
     }).join("") || `<tr><td colspan="6" class="muted">暂无项目数据</td></tr>`;
 
@@ -1414,13 +1616,13 @@ PANEL_JS = r"""(() => {
       const st = r.status || "-";
       const cls = (st === "ok" || st === "hit") ? "ok" : (st === "isolated" || st === "error") ? "danger" : (st === "skip" ? "warn" : "");
       return `<tr>
-        <td class="muted" style="white-space:nowrap">${fmtRelTime(r.ts)}</td>
-        <td>${callerBadge(r.caller_name, r.host_hint)}</td>
-        <td><code class="inline-code">${esc(r.action)}</code></td>
-        <td>${r.project_id ? `<code class="mono">${esc(r.project_id)}</code>` : `<span class="faint">-</span>`}</td>
-        <td><span class="chip ${cls}">${esc(st)}</span></td>
-        <td class="num muted">${Number(r.duration_ms || 0)} ms</td>
-        <td class="muted" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.detail || "")}">${esc(r.detail || "-")}</td>
+        <td class="muted" data-label="时间" style="white-space:nowrap">${fmtRelTime(r.ts)}</td>
+        <td data-label="设备 / 来源">${callerBadge(r.caller_name, r.host_hint)}</td>
+        <td data-label="动作"><code class="inline-code">${esc(r.action)}</code></td>
+        <td data-label="命中项目域">${r.project_id ? `<code class="mono">${esc(r.project_id)}</code>` : `<span class="faint">-</span>`}</td>
+        <td data-label="状态"><span class="chip ${cls}">${esc(st)}</span></td>
+        <td class="num muted" data-label="耗时">${Number(r.duration_ms || 0)} ms</td>
+        <td class="muted col-log-detail" data-label="详情" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.detail || "")}">${esc(r.detail || "-")}</td>
       </tr>`;
     }).join("") || `<tr><td colspan="7" class="muted">当前筛选下暂无调用记录</td></tr>`;
   }
@@ -1632,12 +1834,12 @@ PANEL_JS = r"""(() => {
 
       const nDom = n.domain || projectDomainOf(n.project_id);
       return `<tr>
-        <td><code class="mono faint">#${n.id}</code></td>
-        <td><span class="chip ${nDom === "work" ? "work" : ""}" style="margin-right:4px">${esc(nDom)}</span><span class="chip accent mono">${esc(n.project_id)}</span></td>
-        <td><span class="chip ${cls}">${esc(n.status)}</span>${staleChip}</td>
-        <td style="line-height:1.5">${n.title ? `<strong style="display:block;margin-bottom:2px">${esc(n.title)}</strong>` : ""}${richText(n.content)}</td>
-        <td class="muted" style="white-space:nowrap">${fmtRelTime(n.updated_at)}</td>
-        <td class="num" style="white-space:nowrap">
+        <td data-label="ID"><code class="mono faint">#${n.id}</code></td>
+        <td class="col-note-proj" data-label="所属项目域"><span class="chip ${nDom === "work" ? "work" : ""}" style="margin-right:4px">${esc(nDom)}</span><span class="chip accent mono">${esc(n.project_id)}</span></td>
+        <td data-label="状态"><span class="chip ${cls}">${esc(n.status)}</span>${staleChip}</td>
+        <td class="col-note-body" style="line-height:1.5">${n.title ? `<strong style="display:block;margin-bottom:2px">${esc(n.title)}</strong>` : ""}${richText(n.content)}</td>
+        <td class="muted" data-label="更新时间" style="white-space:nowrap">${fmtRelTime(n.updated_at)}</td>
+        <td class="num col-note-act" style="white-space:nowrap">
           <button type="button" data-note-edit="${n.id}">编辑</button>
           ${open ? `
             <button type="button" data-note-done="${n.id}" style="margin-left:4px">完成</button>
@@ -1692,12 +1894,12 @@ PANEL_JS = r"""(() => {
         ? `<button type="button" class="danger-solid" data-rev-confirm="${r.id}" data-rev-path="${esc(r.rel_path)}">确认回滚</button> <button type="button" data-confirm-cancel="1">取消</button>`
         : `<button type="button" data-rev-diff="${r.id}">${diffOpen ? "收起 Diff" : "查看 Diff"}</button> <button type="button" class="danger" data-rev-ask="${r.id}" style="margin-left:4px">回滚至此版前</button>`;
       const mainRow = `<tr>
-        <td><code class="mono">rev#${r.id}</code></td>
-        <td><button type="button" style="border:0;padding:0;background:transparent;color:var(--db-accent)" class="mono" data-open-doc="${esc(r.rel_path)}">${esc(r.rel_path)}</button></td>
-        <td><span class="chip mono">${esc(r.source_host || "-")}</span></td>
-        <td class="muted">${esc(r.reason || "-")}</td>
-        <td class="muted" style="white-space:nowrap">${fmtRelTime(r.created_at)}</td>
-        <td class="num" style="white-space:nowrap">${actHtml}</td>
+        <td data-label="版本号"><code class="mono">rev#${r.id}</code></td>
+        <td class="col-rev-path" data-label="文档路径"><button type="button" style="border:0;padding:0;background:transparent;color:var(--db-accent)" class="mono" data-open-doc="${esc(r.rel_path)}">${esc(r.rel_path)}</button></td>
+        <td data-label="来源端"><span class="chip mono">${esc(r.source_host || "-")}</span></td>
+        <td class="muted" data-label="修订原因">${esc(r.reason || "-")}</td>
+        <td class="muted" data-label="修订时间" style="white-space:nowrap">${fmtRelTime(r.created_at)}</td>
+        <td class="num col-rev-act" style="white-space:nowrap">${actHtml}</td>
       </tr>`;
       if (diffOpen && state.kbDiffData) {
         return mainRow + `<tr><td colspan="6" style="padding:0 14px 12px"><div class="diff-box">${renderDiffHtml(state.kbDiffData.diff)}</div></td></tr>`;
@@ -1716,11 +1918,11 @@ PANEL_JS = r"""(() => {
     $("cand-tbody").innerHTML = state.candidates.map((c) => {
       const target = (c.suggested_kb_targets && c.suggested_kb_targets[0]) || "docs/infrastructure/getting-started.md";
       return `<tr>
-        <td><code class="mono faint">#${c.id}</code></td>
-        <td><span class="chip accent mono">${esc(c.project_id)}</span></td>
-        <td>${esc(c.content.slice(0, 120))}${c.content.length > 120 ? "..." : ""}</td>
-        <td><code class="inline-code">${esc(target)}</code></td>
-        <td class="num"><button type="button" data-cand-fill="${c.id}" data-cand-target="${esc(target)}">填入晋升</button></td>
+        <td data-label="ID"><code class="mono faint">#${c.id}</code></td>
+        <td data-label="项目域"><span class="chip accent mono">${esc(c.project_id)}</span></td>
+        <td class="col-cand-body">${esc(c.content.slice(0, 120))}${c.content.length > 120 ? "..." : ""}</td>
+        <td data-label="推荐文档"><code class="inline-code">${esc(target)}</code></td>
+        <td class="num col-cand-act"><button type="button" data-cand-fill="${c.id}" data-cand-target="${esc(target)}">填入晋升</button></td>
       </tr>`;
     }).join("") || `<tr><td colspan="5" class="muted">暂无高权重要晋升候选</td></tr>`;
   }
@@ -2507,7 +2709,7 @@ PANEL_TEMPLATE = """<!doctype html>
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="mobile-cards mobile-cards-proj">
             <thead>
               <tr>
                 <th>标准项目域 (project_id)</th>
@@ -2541,7 +2743,7 @@ PANEL_TEMPLATE = """<!doctype html>
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="mobile-cards mobile-cards-logs">
             <thead>
               <tr>
                 <th>时间</th>
@@ -2702,7 +2904,7 @@ PANEL_TEMPLATE = """<!doctype html>
         </div>
 
         <div class="table-wrap">
-          <table>
+          <table class="mobile-cards mobile-cards-notes">
             <thead>
               <tr>
                 <th style="width:64px">ID</th>
@@ -2780,14 +2982,14 @@ PANEL_TEMPLATE = """<!doctype html>
           </div>
           <input id="prom-summary" type="text" placeholder="可选：填入精炼汇总文本（留空则直接条目化追加选中记忆正文）">
           <div class="table-wrap" style="max-height:240px;overflow-y:auto">
-            <table>
+            <table class="mobile-cards mobile-cards-cands">
               <thead><tr><th>ID</th><th>项目域</th><th>高权重记忆摘要</th><th>推荐目标文档</th><th class="num">快捷填入</th></tr></thead>
               <tbody id="cand-tbody"></tbody>
             </table>
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="mobile-cards mobile-cards-revs">
             <thead>
               <tr>
                 <th>版本号</th>
