@@ -1029,11 +1029,11 @@ class ApiKeyVerifier:
         self._lock = threading.Lock()
         self._cache: dict[str, tuple[bool, float]] = {}
         self._key_names: dict[str, str] = {}
-        self._key_names_loaded_at: float = 0.0
+        self._key_names_loaded_at: float | None = None
 
     def _refresh_caller_names(self) -> None:
         now = time.monotonic()
-        if now - self._key_names_loaded_at < 60.0:
+        if self._key_names_loaded_at is not None and (now - self._key_names_loaded_at < 60.0):
             return
         self._key_names_loaded_at = now
         if not self.caller_keys_path or not self.caller_keys_path.is_file():
