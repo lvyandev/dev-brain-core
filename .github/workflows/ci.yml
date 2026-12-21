@@ -62,4 +62,13 @@ jobs:
             -H "Authorization: Bearer $API_KEY" \
             -H "Content-Type: application/json" \
             -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"kb_stats","arguments":{}}}' \
-            | grep -q '"kb_docs"'
+            >/tmp/mcp_kb_stats.json
+          python3 -c '
+          import json
+          rpc = json.load(open("/tmp/mcp_kb_stats.json"))
+          assert rpc.get("result", {}).get("isError") is False, rpc
+          stats = json.loads(rpc["result"]["content"][0]["text"])
+          assert stats.get("kb_docs", 0) >= 1, stats
+          assert stats.get("cloud_skills", 0) >= 1, stats
+          print("MCP kb_stats smoke OK:", stats)
+          '
