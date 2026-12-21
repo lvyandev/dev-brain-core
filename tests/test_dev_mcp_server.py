@@ -1071,6 +1071,45 @@ class TestDevBrainServer(unittest.TestCase):
             auth_srv.shutdown()
             auth_srv.server_close()
 
+    def test_quiet_http_server_suppresses_disconnect_errors(self) -> None:
+        import contextlib
+        import errno
+        import io
+        from dev_mcp_server import QuietThreadingHTTPServer
+
+        class DummyHandler(BaseHTTPRequestHandler):
+            def log_message(self, fmt: str, *args: object) -> None:
+                return
+
+        srv = QuietThreadingHTTPServer(("127.0.0.1", 0), DummyHandler)
+        try:
+            for exc_cls in (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                buf = io.StringIO()
+                with contextlib.redirect_stderr(buf):
+                    try:
+                        raise exc_cls("client disconnected")
+                    except OSError:
+                        srv.handle_error(None, ("127.0.0.1", 12345))
+                self.assertEqual(buf.getvalue(), "")
+
+            buf_errno = io.StringIO()
+            with contextlib.redirect_stderr(buf_errno):
+                try:
+                    raise OSError(errno.EPIPE, "broken pipe")
+                except OSError:
+                    srv.handle_error(None, ("127.0.0.1", 12345))
+            self.assertEqual(buf_errno.getvalue(), "")
+
+            buf_real = io.StringIO()
+            with contextlib.redirect_stderr(buf_real):
+                try:
+                    raise RuntimeError("unexpected boom")
+                except RuntimeError:
+                    srv.handle_error(None, ("127.0.0.1", 12345))
+            self.assertIn("unexpected boom", buf_real.getvalue())
+        finally:
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import difflib
+import errno
 import hashlib
 import json
 import os
@@ -4408,6 +4409,20 @@ def _load_static_tokens(
     return tokens, names
 
 
+class QuietThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer that suppresses noisy tracebacks on routine client disconnects."""
+
+    _QUIET_ERRNOS = frozenset({errno.EPIPE, errno.ECONNRESET, errno.ECONNABORTED})
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        _, exc, _ = sys.exc_info()
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            return
+        if isinstance(exc, OSError) and getattr(exc, "errno", None) in self._QUIET_ERRNOS:
+            return
+        super().handle_error(request, client_address)
+
+
 def main() -> None:
     host = os.environ.get("DEV_BRAIN_HOST") or os.environ.get("DEV_MCP_HOST") or "127.0.0.1"
     port = int(os.environ.get("DEV_BRAIN_PORT") or os.environ.get("DEV_MCP_PORT") or "3440")
@@ -4466,7 +4481,7 @@ def main() -> None:
     )
     app = DevMCPApp(mem_store, kb_store, registry, verifier, panel_mode=panel_mode, ext_config=ext_cfg)
 
-    httpd = ThreadingHTTPServer((host, port), make_handler(app))
+    httpd = QuietThreadingHTTPServer((host, port), make_handler(app))
     sys.stderr.write(
         f"[dev-brain] v{SERVER_VERSION} listening on http://{host}:{port} "
         f"(auth={auth_mode}, panel={app.panel_mode}, ext={'on' if ext_cfg_raw else 'off'}, "

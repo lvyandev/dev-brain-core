@@ -14,7 +14,7 @@
 ### 1. 启动本地服务端
 
 ```bash
-git clone <YOUR_REPO_URL> ~/dev-brain
+git clone https://github.com/lvyandev/dev-brain-core.git ~/dev-brain
 cd ~/dev-brain
 ./scripts/start-local.sh
 ```
@@ -84,6 +84,16 @@ python3 ~/dev-brain/scripts/connect-device.py \
 
 ---
 
+## Web 控制台预览
+
+内置 Web 控制台（`/panel`）支持桌面端与移动端响应式布局（含浅色/深色主题、卡片化表格、记忆在线检索与迁移、知识库编辑与版本 Diff 回滚、路由沙盒验证）：
+
+| 桌面端总览 | 移动端自适应 |
+| :---: | :---: |
+| ![Desktop Panel](docs/images/panel-desktop.png) | ![Mobile Panel](docs/images/panel-mobile.png) |
+
+---
+
 ## 核心架构与双域隔离模型
 
 | 作用域 / 域 | `project_id` 示例 | 触发与路由方式 | 跨项目/晋升边界 |
@@ -109,6 +119,38 @@ python3 ~/dev-brain/scripts/connect-device.py \
 
 - `patterns`：本地仓库路径片段（支持跨 macOS / Linux / Windows 写法）；
 - `doc_patterns`：仅限个人域文档与技能路径匹配（用于 `kb_read` / `skill_get` 叠合对应项目的活跃记忆）。
+
+### 私有叠加层扩展（`DEV_BRAIN_EXT_CONFIG` & `--overlay`）
+
+如果你希望将本仓库作为**公有基座**（例如通过 `git submodule` 引用），同时保留自己的默认项目清单、同义词、品牌文案或私有 MCP 配置，无需分叉修改服务端代码，只需提供一份外置 JSON（通过 `DEV_BRAIN_EXT_CONFIG=/path/to/server_overrides.json` 加载）：
+
+```json
+{
+  "default_shared_project_id": "shared",
+  "default_projects": [
+    {
+      "project_id": "my-org/web-app",
+      "domain": "personal",
+      "label": "My Web App",
+      "patterns": ["/projects/web-app", "my-org/web-app"],
+      "doc_patterns": ["web-app"],
+      "inherits_infra": true
+    }
+  ],
+  "extra_domain_synonym_groups": [
+    ["k8s", "kubernetes", "helm", "集群"]
+  ],
+  "panel_brand_title": "My Dev Brain"
+}
+```
+
+客户端接入同样支持 `--overlay <manifest.json>` 叠加私有 MCP、本地技能或规则片段：
+
+```bash
+python3 ~/dev-brain/scripts/connect-device.py \
+  --overlay ~/my-dev-brain-overlay/overlay/manifest.json \
+  --apply
+```
 
 ---
 
@@ -158,7 +200,9 @@ tar -xzf ~/.local/share/dev-brain/backups/latest.tar.gz -C ~/.local/share/dev-br
 ## 目录结构
 
 ```text
-dev-brain/
+dev-brain-core/
+├── .github/workflows/ci.yml        # 单测 + 脱敏守卫 + Docker 冒烟 CI
+├── docs/images/                    # Web 控制台脱敏预览截图（桌面/移动端）
 ├── server/
 │   ├── dev_mcp_server.py           # Streamable HTTP MCP + Web 控制台后端（纯标准库）
 │   ├── panel_ui.py                 # Web 控制台前端资源与登录页模板
@@ -169,6 +213,7 @@ dev-brain/
 ├── scripts/
 │   ├── start-local.sh              # 本机一键启动脚本
 │   ├── connect-device.py           # 多客户端（Antigravity/Claude/Codex/Gemini/Cursor）一键接入
+│   ├── oss-guard.py                # 开源仓库敏感词与占位符守卫脚本
 │   ├── install-antigravity-plugin.sh
 │   └── docker-entrypoint.sh
 ├── tests/                          # 单元测试与端到端集成测试

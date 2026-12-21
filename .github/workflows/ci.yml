@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit & integration tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run OSS hygiene & secret guard
+        run: python3 scripts/oss-guard.py
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: test-and-guard
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t dev-brain:ci .
+
+      - name: Smoke-test container health, panel & MCP RPC
+        run: |
+          set -euo pipefail
+          API_KEY="db_ci_smoke_0123456789abcdef0123456789abcdef"
+          CID="$(docker run -d -p 127.0.0.1:13440:3440 \
+            -e DEV_BRAIN_API_KEYS="$API_KEY" \
+            -e DEV_BRAIN_PANEL_MODE=token \
+            dev-brain:ci)"
+          trap 'docker logs "$CID" || true; docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:13440/healthz >/tmp/healthz.json 2>/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          cat /tmp/healthz.json
+          python3 -c '
+          import json
+          data = json.load(open("/tmp/healthz.json"))
+          assert data.get("ok") is True, data
+          assert data.get("kb_docs", 0) >= 1, data
+          '
+
+          curl -fsS http://127.0.0.1:13440/panel | grep -q "Dev Brain"
+
+          curl -fsS -X POST http://127.0.0.1:13440/mcp/dev-brain \
+            -H "Authorization: Bearer $API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"kb_stats","arguments":{}}}' \
+            | grep -q '"kb_docs"'
